@@ -114,6 +114,14 @@ neoForge {
 // "optional", meaning it will not be pulled by dependents of this mod.
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+
+    discordLibraries {
+        canBeResolved = false
+        canBeConsumed = false
+    }
+    implementation.extendsFrom discordLibraries
+    additionalRuntimeClasspath.extendsFrom discordLibraries
+    jarJar.extendsFrom discordLibraries
 }
 
 dependencies {
@@ -138,11 +146,24 @@ dependencies {
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
-    implementation('net.dv8tion:JDA:6.7.0') {
-        exclude group: 'org.slf4j', module: 'slf4j-api'
-    }
-    additionalRuntimeClasspath('net.dv8tion:JDA:6.7.0') {
-        exclude group: 'org.slf4j', module: 'slf4j-api'
+    // ModDevGradle's jarJar configuration does not resolve transitive dependencies.
+    // Keep the development and packaged libraries aligned. NeoForge provides SLF4J,
+    // and this mod does not use JDA's Opus or Tink voice dependencies.
+    def jacksonVersion = '2.22.4'
+    [
+        'net.dv8tion:JDA:6.7.0',
+        'com.neovisionaries:nv-websocket-client:2.14',
+        'com.squareup.okhttp3:okhttp-jvm:5.5.0',
+        'com.squareup.okio:okio-jvm:3.18.1',
+        'org.jetbrains.kotlin:kotlin-stdlib:2.2.21',
+        'org.jetbrains:annotations:13.0',
+        'org.apache.commons:commons-collections4:4.6.0',
+        'net.sf.trove4j:core:3.1.0',
+        'com.fasterxml.jackson.core:jackson-annotations:2.22',
+        "com.fasterxml.jackson.core:jackson-core:${jacksonVersion}",
+        "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
+    ].each { library ->
+        discordLibraries(library) { transitive = false }
     }
 }
 

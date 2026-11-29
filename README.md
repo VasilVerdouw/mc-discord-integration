@@ -2,13 +2,13 @@
 
 A server-side mod for Minecraft 1.21.1 (NeoForge, Java 21) that shows who is playing on your server in Discord.
 
-- Updates the bot's activity with the online player count and player names.
+- Shows the online player count in the bot's activity.
 - Gives matching Discord members an `Online` role while they are playing and removes it when they leave.
 - Updates automatically when players join or leave.
 
 ## Setup
 
-1. Install the mod JAR in your NeoForge server's `mods` folder. Players do not need to install it.
+1. Install the mod JAR in your NeoForge server's `mods` folder. The JAR includes the Discord libraries. Players do not need to install it.
 2. Create a Discord bot in the Discord Developer Portal, enable **Server Members Intent**, and invite it to your Discord server with **Manage Roles** permission.
 3. Place the bot's role above the `Online` role in your Discord role list. The mod creates `Online` if it does not exist.
 4. For each player, create a Discord role named exactly after their Minecraft username and assign it to their Discord account. Matching is case-insensitive and uses these roles, rather than Discord usernames or nicknames.
@@ -31,4 +31,4 @@ If roles do not update, check the server logs, the bot's permissions and role po
 
 ## Building from source
 
-With Java 21 installed, run `./gradlew build` (`.\gradlew.bat build` on Windows). Build output is written to `build/libs/`.
+With Java 21 installed, run `./gradlew build` (`.\gradlew.bat build` on Windows), or run the `build` task from IntelliJ's Gradle tool window. Install or upload the resulting `build/libs/mcdiscord-<version>.jar`. The Gradle `jar` task includes the Discord libraries under `META-INF/jarjar/`.
