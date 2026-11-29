@@ -1,7 +1,9 @@
 package nl.vasilverdouw.mcdiscord;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
@@ -21,6 +23,8 @@ import org.slf4j.Logger;
 
 @Mod(value = McDiscordMod.MOD_ID, dist = Dist.DEDICATED_SERVER)
 public class McDiscordMod {
+
+    private static final int RECONCILIATION_INTERVAL_TICKS = 6_000;
 
     public final IConfig config;
     private final DiscordBot discordBot;
@@ -48,10 +52,18 @@ public class McDiscordMod {
         event.getDispatcher().register(Commands.literal("mcdiscord")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("refresh")
-                        .executes(context -> {
-                            discordBot.updatePlayersOnline(onlinePlayers.getOnlinePlayerNames());
-                            return 1;
-                        })));
+                        .executes(context -> refreshOnlinePlayers(context.getSource()))));
+    }
+
+    private int refreshOnlinePlayers(CommandSourceStack source) {
+        onlinePlayers.updateOnlinePlayers(source.getServer());
+        if (discordBot.updatePlayersOnline(onlinePlayers.getOnlinePlayerNames())) {
+            source.sendSuccess(() -> Component.literal("McDiscord refresh queued."), false);
+            return 1;
+        }
+
+        source.sendFailure(Component.literal("McDiscord refreshed the player list. Discord is currently unavailable."));
+        return 0;
     }
 
     private void onServerStarted(ServerStartedEvent event) {
@@ -81,7 +93,7 @@ public class McDiscordMod {
 
     private void onGameTick(ServerTickEvent.Post event) {
         var server = event.getServer();
-        if (server.getTickCount() % (20 * 60 * 5) == 0) { // Every 5 minutes
+        if (server.getTickCount() % RECONCILIATION_INTERVAL_TICKS == 0) {
             onlinePlayers.updateOnlinePlayers(server);
             discordBot.updatePlayersOnline(onlinePlayers.getOnlinePlayerNames());
         }

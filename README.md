@@ -25,7 +25,9 @@ Configuration uses NeoForge's `ModConfigSpec` through the mod's `IConfig` interf
 
 ## Commands and troubleshooting
 
-Use `/mcdiscord refresh` to update the bot's activity and roles manually (requires operator permission level 2). The mod syncs automatically once the bot connects and runs Discord updates in the background.
+Use `/mcdiscord refresh` (operator permission level 2) to read the current Minecraft player list and request a Discord sync. The command reports whether the sync was queued or Discord is currently unavailable. The mod syncs automatically once the bot connects and runs Discord updates in the background.
+
+The mod also checks the live player list every 6,000 server ticks. That is five minutes at 20 TPS and takes longer when the server runs below 20 TPS.
 
 If roles do not update, check the server logs, the bot's permissions and role position, Server Members Intent, and the player's username role. The `Online` role is managed for all members of the selected Discord server, so use it only for this integration.
 

@@ -27,6 +27,9 @@ public class DiscordBot {
     private JDA jda;
     private GuildData guildData;
 
+    // The JDA listener publishes connection status for command feedback.
+    private volatile boolean connected;
+
     // Guarded by this object's monitor. No Discord work runs with this lock held.
     private OnlineStatus latestStatus = new OnlineStatus(List.of(), null);
     private boolean syncQueued;
@@ -55,7 +58,9 @@ public class DiscordBot {
                     .addEventListeners(new ListenerAdapter() {
                         @Override
                         public void onStatusChange(StatusChangeEvent event) {
-                            if (event.getNewStatus() == JDA.Status.CONNECTED) {
+                            boolean nowConnected = event.getNewStatus() == JDA.Status.CONNECTED;
+                            connected = nowConnected;
+                            if (nowConnected) {
                                 LOGGER.info("Discord bot connected as {}", event.getJDA().getSelfUser().getName());
                                 queueSync();
                             }
@@ -89,9 +94,11 @@ public class DiscordBot {
         }
     }
 
-    public synchronized void updatePlayersOnline(List<String> players) {
+    /** Records the latest roster and returns whether Discord is available for a sync. */
+    public synchronized boolean updatePlayersOnline(List<String> players) {
         latestStatus = latestStatus.withPlayers(List.copyOf(players));
         queueSync();
+        return connected && !worker.isShutdown();
     }
 
     private synchronized void queueSync() {
